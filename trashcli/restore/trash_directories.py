@@ -75,18 +75,22 @@ class TrashDirectories1:
 
     def all_trash_directories(self):
         volumes_to_check = self.volumes.list_mount_points()
-        for path1, volume1 in home_trash_dir(self.environ, self.volumes):
-            if self._is_trusted(path1):
-                yield path1, volume1
+        for trash_dir_path, trash_dir_volume in home_trash_dir(
+                self.environ, self.volumes):
+            if self._is_trusted(trash_dir_path):
+                yield trash_dir_path, trash_dir_volume
         for volume in volumes_to_check:
-            for path1, volume1 in volume_trash_dir1(volume, self.uid):
+            for trash_dir_path, trash_dir_volume in volume_trash_dir1(
+                    volume, self.uid):
                 # Read a shared .Trash/$uid only when its parent is sticky and not a symlink.
                 if self.top_trash_dir_rules.valid_to_be_read(
-                        path1) == top_trash_dir_valid and self._is_trusted(path1):
-                    yield path1, volume1
-            for path1, volume1 in volume_trash_dir2(volume, self.uid):
-                if self._is_trusted(path1):
-                    yield path1, volume1
+                        trash_dir_path) == top_trash_dir_valid and \
+                        self._is_trusted(trash_dir_path):
+                    yield trash_dir_path, trash_dir_volume
+            for trash_dir_path, trash_dir_volume in volume_trash_dir2(
+                    volume, self.uid):
+                if self._is_trusted(trash_dir_path):
+                    yield trash_dir_path, trash_dir_volume
 
     def _is_trusted(self, trash_dir):
         # Distrust a trash dir if others could plant or redirect its entries.
