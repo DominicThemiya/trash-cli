@@ -77,8 +77,9 @@ def option_shaped_existing_files(
     for arg in args:
         if arg == '--':
             after_separator = True
-        elif not after_separator and arg.startswith('-') and arg != '-' \
-                and fs.path_lexists(arg):
+            continue
+        looks_like_option = arg.startswith('-') and arg != '-'
+        if looks_like_option and not after_separator and fs.path_lexists(arg):
             result.append(arg)
     return result
 
