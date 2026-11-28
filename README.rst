@@ -273,6 +273,26 @@ Development
 See `DEVELOPMENT.md`_ for environment setup, running tests, and
 coding/testing conventions.
 
+Building and running the tests
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Requirements: Python 3 and git. Build from source and run the test
+suite with::
+
+    git clone https://github.com/DominicThemiya/trash-cli.git
+    cd trash-cli
+    python3 -m venv .venv
+    . .venv/bin/activate              # on Windows: .venv\Scripts\activate
+    pip install -e . pytest flexmock
+    python -m pytest
+
+``pip install -e .`` installs trash-cli in editable mode, so the
+``trash-put``, ``trash-list``, ``trash-restore``, ``trash-empty`` and
+``trash-rm`` commands run from your working copy. ``pytest`` and
+``flexmock`` are the only extra packages the tests need; to install
+every development tool (tox, build, ...) use ``pip install -e '.[dev]'``
+instead.
+
 Thanks
 ------
 Thanks to `project contributors`_.
