@@ -41,11 +41,7 @@ class RmCmd:
         self.exit_code = 0
 
         if not args:
-            self.print_err('Usage:\n'
-                           '    trash-rm PATTERN\n'
-                           '\n'
-                           'Please specify PATTERN.\n'
-                           'trash-rm uses fnmatch.fnmatchcase to match patterns, see https://docs.python.org/3/library/fnmatch.html for more details.')
+            self.print_usage()
             self.exit_code = 8
             return
 
@@ -54,24 +50,37 @@ class RmCmd:
 
         listing = ListTrashinfos.make(self.file_reader, self.file_reader)
 
-        user_info_provider = SingleUserInfoProvider()
-        scanner = TrashDirsScanner(user_info_provider,
-                                   self.volumes_listing,
-                                   TopTrashDirRules(self.file_reader),
-                                   self.file_reader)
+        scanner = self.make_trash_dirs_scanner()
 
-        for event, args in scanner.scan_trash_dirs(self.environ, uid):
+        for event, event_args in scanner.scan_trash_dirs(self.environ, uid):
             if event == trash_dir_found:
-                path, volume = args
-                for type, arg in listing.list_from_volume_trashdir(path,
-                                                                   volume):
-                    if type == 'unable_to_parse_path':
-                        self.unable_to_parse_path(arg)
-                    elif type == 'trashed_file':
-                        original_location, info_file = arg
-                        if cmd.matches(original_location):
-                            trashcan.delete_trash_info_and_backup_copy(
-                                info_file)
+                path, volume = event_args
+                self.remove_matching_trashed_files(path, volume, listing,
+                                                   cmd, trashcan)
+
+    def print_usage(self):
+        self.print_err('Usage:\n'
+                       '    trash-rm PATTERN\n'
+                       '\n'
+                       'Please specify PATTERN.\n'
+                       'trash-rm uses fnmatch.fnmatchcase to match patterns, see https://docs.python.org/3/library/fnmatch.html for more details.')
+
+    def make_trash_dirs_scanner(self):
+        user_info_provider = SingleUserInfoProvider()
+        return TrashDirsScanner(user_info_provider,
+                                self.volumes_listing,
+                                TopTrashDirRules(self.file_reader),
+                                self.file_reader)
+
+    def remove_matching_trashed_files(self, path, volume, listing, cmd,
+                                      trashcan):
+        for type, arg in listing.list_from_volume_trashdir(path, volume):
+            if type == 'unable_to_parse_path':
+                self.unable_to_parse_path(arg)
+            elif type == 'trashed_file':
+                original_location, info_file = arg
+                if cmd.matches(original_location):
+                    trashcan.delete_trash_info_and_backup_copy(info_file)
 
     def unable_to_parse_path(self, trashinfo):
         self.report_error('{}: unable to parse \'Path\''.format(trashinfo))
